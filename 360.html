@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>رِحْلَةٌ فِي آيَاتِ الْخَلْقِ - سورة الغاشية</title>
+  <!-- خط Tajawal العربي المستدير والواضح -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealDark: '#087E97',
+            tealLight: '#A6D3D8',
+            ivory: '#F9F6ED',
+            golden: '#FFDF91',
+            sand: '#E8D5B3',
+          },
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+            quran: ['Amiri', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #087E97;
+      font-family: 'Tajawal', sans-serif;
+      user-select: none;
+    }
+
+    /* حاوية مشهد 360 */
+    #panorama-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      z-index: 1;
+    }
+    #panorama-container:active {
+      cursor: grabbing;
+    }
+
+    /* النقاط التفاعلية الذهبية المضيئة */
+    .hotspot-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      pointer-events: auto;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .hotspot-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px 8px 12px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #FFF7DF 0%, #FFDF91 100%);
+      border: 3px solid #FFFFFF;
+      color: #065A6C;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 8px 24px rgba(8, 126, 151, 0.35), 0 0 0 4px rgba(255, 223, 145, 0.45);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      white-space: nowrap;
+    }
+    .hotspot-btn:hover, .hotspot-btn:focus {
+      transform: scale(1.1);
+      box-shadow: 0 12px 28px rgba(8, 126, 151, 0.45), 0 0 0 8px rgba(255, 223, 145, 0.65);
+    }
+    .hotspot-pulse {
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #FFDF91;
+      animation: pulseRing 2.2s infinite ease-out;
+      pointer-events: none;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.3); opacity: 0; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+
+    /* نقاط أجزاء الجمل التفاعلية */
+    .camel-part-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #FFF8E1 20%, #FFDF91 80%);
+      border: 3px solid #087E97;
+      color: #087E97;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      animation: gentleBounce 2s infinite ease-in-out;
+    }
+    .camel-part-dot.active, .camel-part-dot:hover {
+      transform: translate(-50%, -50%) scale(1.22);
+      background: #087E97;
+      color: #FFDF91;
+      border-color: #FFDF91;
+      animation: none;
+    }
+    @keyframes gentleBounce {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    /* ملمس ورقي ناعم للبطاقات بأسلوب كتب الأطفال */
+    .storybook-card {
+      background-color: #F9F6ED;
+      background-image: radial-gradient(rgba(232, 213, 179, 0.35) 1px, transparent 0);
+      background-size: 18px 18px;
+      border: 4px solid #E8D5B3;
+      box-shadow: 0 20px 50px rgba(5, 58, 70, 0.35);
+    }
+
+    /* تنسيق شريط التمرير داخل النوافذ */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(232, 213, 179, 0.3);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #A6D3D8;
+      border-radius: 9999px;
+    }
+
+    /* حركات ظهور ناعمة */
+    .fade-in {
+      animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- =========================================================
+       1. الشاشة الافتتاحية (Splash Screen)
+       ========================================================= -->
+  <section id="intro-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden bg-tealDark">
+    <!-- خلفية المشهد المرسومة بأسلوب القواش الناعم -->
+    <canvas id="intro-canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
+    <!-- طبقة تظليل دافئة خفيفة لضمان وضوح النص -->
+    <div class="absolute inset-0 bg-gradient-to-b from-[#087E97]/30 via-transparent to-[#064E5E]/60 pointer-events-none"></div>
+
+    <!-- بطاقة العنوان الافتتاحية -->
+    <div class="relative z-10 max-w-2xl w-full text-center bg-ivory/92 backdrop-blur-md rounded-3xl p-6 sm:p-10 border-4 border-golden shadow-2xl fade-in">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-tealLight/40 text-tealDark font-bold text-sm sm:text-base mb-3">
+        <span>سُورَةُ الْغَاشِيَةِ (الْآيَاتُ ١٧ – ٢٠)</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-tealDark leading-tight mb-4 drop-shadow-sm">
+        رِحْلَةٌ فِي آيَاتِ الْخَلْقِ
+      </h1>
+
+      <p class="text-lg sm:text-2xl text-slate-700 font-medium leading-relaxed mb-7">
+        «هَيَّا نَتَأَمَّلْ مَظَاهِرَ خَلْقِ اللَّهِ تَعَالَى، وَنَكْتَشِفْ عَظَمَةَ قُدْرَتِهِ»
+      </p>
+
+      <button id="start-journey-btn" class="group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 rounded-full bg-gradient-to-l from-tealDark to-[#0A95B3] text-ivory font-extrabold text-xl sm:text-2xl border-4 border-golden shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+        <span>اِبْدَأْ رِحْلَتَكَ</span>
+        <svg class="w-7 h-7 transform rotate-180 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+
+      <p class="mt-4 text-xs sm:text-sm text-tealDark/80 font-medium">
+        التَّرْبِيَةُ الْإِسْلَامِيَّةُ • الصَّفُّ الثَّانِي الِابْتِدَائِيُّ
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. البيئة الافتراضية البانورامية 360° (Three.js)
+       ========================================================= -->
+  <main id="vr-workspace" class="fixed inset-0 hidden">
+    <!-- حاوية Three.js -->
+    <div id="panorama-container" aria-label="بيئة افتراضية تفاعلية بزاوية 360 درجة"></div>
+
+    <!-- طبقة النقاط التفاعلية فوق العناصر الأربعة -->
+    <div id="hotspots-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- الشريط العلوي الأنيق -->
+    <header class="fixed top-0 inset-x-0 z-20 p-3 sm:p-4 pointer-events-none">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <!-- العنوان ومؤشر التقدم -->
+        <div class="pointer-events-auto flex items-center gap-3 bg-ivory/95 backdrop-blur-md px-4 py-2.5 rounded-2xl border-2 border-sand shadow-lg">
+          <div class="w-9 h-9 rounded-xl bg-tealDark text-golden flex items-center justify-center font-extrabold text-lg shadow-inner">
+            ۞
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-tealDark leading-none">رِحْلَةٌ فِي آيَاتِ الْخَلْقِ</h2>
+            <!-- مؤشر المحطات المستكشفة -->
+            <div class="flex items-center gap-1.5 mt-1.5" id="progress-dots" aria-label="تقدم الاستكشاف">
+              <span class="text-xs font-bold text-slate-600 ml-1">الْمَحَطَّاتُ:</span>
+              <span data-dot="camel" class="w-3.5 h-3.5 rounded-full bg-sand border border-tealDark/30 transition-all" title="الإبل"></span>
+              <span data-dot="sky" class="w-3.5 h-3.5 rounded-full bg-sand border border-tealDark/30 transition-all" title="السماء"></span>
+              <span data-dot="mountains" class="w-3.5 h-3.5 rounded-full bg-sand border border-tealDark/30 transition-all" title="الجبال"></span>
+              <span data-dot="earth" class="w-3.5 h-3.5 rounded-full bg-sand border border-tealDark/30 transition-all" title="الأرض"></span>
+              <span id="progress-text" class="text-xs font-extrabold text-tealDark mr-1">(0 / 4)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- أزرار التحكم (إعادة ضبط الاتجاه، صوت الطبيعة، شاشة الختام) -->
+        <div class="pointer-events-auto flex items-center gap-2">
+          <!-- زر شاشة الختام (يظهر بعد استكشاف المحطات أو عند الرغبة) -->
+          <button id="open-reflection-btn" class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-golden text-tealDark font-extrabold text-xs sm:text-sm border-2 border-white shadow-lg hover:scale-105 transition cursor-pointer">
+            <span>تَأَمَّلْ وَعَبِّرْ</span>
+            <span>✨</span>
+          </button>
+
+          <!-- زر صوت الطبيعة -->
+          <button id="audio-toggle-btn" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-ivory/95 text-tealDark font-bold text-xs sm:text-sm border-2 border-sand shadow-lg hover:bg-golden/40 transition cursor-pointer" title="أصوات الطبيعة الهادئة">
+            <span id="audio-icon">🔇</span>
+            <span class="hidden sm:inline" id="audio-label">صَوْتُ الطَّبِيعَةِ</span>
+          </button>
+
+          <!-- زر إعادة ضبط اتجاه المشاهدة -->
+          <button id="reset-view-btn" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-ivory/95 text-tealDark font-bold text-xs sm:text-sm border-2 border-sand shadow-lg hover:bg-tealLight/40 transition cursor-pointer" title="إعادة ضبط اتجاه المشاهدة">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">إِعَادَةُ الضَّبْطِ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط التعليمات الهادئ في بداية الرحلة -->
+      <div id="instruction-banner" class="max-w-xl mx-auto mt-3 pointer-events-auto">
+        <div class="flex items-center justify-between gap-3 bg-tealDark/92 text-ivory px-4 py-2.5 rounded-2xl border-2 border-golden shadow-lg backdrop-blur-sm">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+            <span class="text-golden text-lg">🧭</span>
+            <span>تَأَمَّلْ مَا حَوْلَكَ، وَاضْغَطْ عَلَى الْعَنَاصِرِ الْمُضِيئَةِ لِتَكْتَشِفَ الْمَزِيدَ.</span>
+          </div>
+          <button id="dismiss-instruction" class="text-golden hover:text-white text-xs font-bold px-2 py-1 rounded-lg bg-white/10 cursor-pointer">حَسَنًا</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- شريط تنقل سفلي سريع بين المحطات الأربع لمساعدة التلاميذ الصغار -->
+    <nav class="fixed bottom-4 inset-x-0 z-20 px-3 pointer-events-none">
+      <div class="max-w-lg mx-auto pointer-events-auto bg-ivory/92 backdrop-blur-md p-2 rounded-full border-2 border-sand shadow-xl flex items-center justify-around gap-1">
+        <button data-nav="camel" class="nav-pill flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-extrabold text-tealDark hover:bg-golden/50 transition flex items-center justify-center gap-1 cursor-pointer">
+          <span>🐪</span><span>الْإِبِلُ</span>
+        </button>
+        <button data-nav="sky" class="nav-pill flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-extrabold text-tealDark hover:bg-golden/50 transition flex items-center justify-center gap-1 cursor-pointer">
+          <span>☀️</span><span>السَّمَاءُ</span>
+        </button>
+        <button data-nav="mountains" class="nav-pill flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-extrabold text-tealDark hover:bg-golden/50 transition flex items-center justify-center gap-1 cursor-pointer">
+          <span>⛰️</span><span>الْجِبَالُ</span>
+        </button>
+        <button data-nav="earth" class="nav-pill flex-1 py-2 px-2 rounded-full text-xs sm:text-sm font-extrabold text-tealDark hover:bg-golden/50 transition flex items-center justify-center gap-1 cursor-pointer">
+          <span>🌿</span><span>الْأَرْضُ</span>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <!-- =========================================================
+       3. النافذة التعليمية التفاعلية للمحطات الأربع (Modal)
+       ========================================================= -->
+  <div id="station-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-sm">
+    <div class="storybook-card relative w-full max-w-3xl max-h-[92vh] rounded-3xl overflow-hidden flex flex-col fade-in">
+      <!-- رأس البطاقة -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-gradient-to-l from-tealDark to-[#0A91AE] text-ivory border-b-4 border-golden">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-badge" class="px-3 py-1 rounded-full bg-golden text-tealDark font-extrabold text-xs sm:text-sm">الْمَحَطَّةُ الْأُولَى</span>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold">الْإِبِلُ</h3>
+        </div>
+        <button id="modal-close-x" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-ivory font-extrabold flex items-center justify-center transition cursor-pointer" aria-label="إغلاق">
+          ✕
+        </button>
+      </div>
+
+      <!-- محتوى البطاقة القابل للتمرير بسلاسة -->
+      <div id="modal-body" class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-5">
+        <!-- الآية القرآنية -->
+        <div class="text-center bg-white/85 rounded-2xl p-4 border-2 border-tealLight shadow-sm">
+          <p id="modal-verse" class="font-quran text-2xl sm:text-3xl text-tealDark leading-relaxed">
+            ﴿أَفَلَا يَنْظُرُونَ إِلَى الْإِبِلِ كَيْفَ خُلِقَتْ﴾
+          </p>
+          <p id="modal-surah-ref" class="text-xs sm:text-sm font-bold text-slate-500 mt-1">[الْغَاشِيَة: ١٧]</p>
+          <p id="modal-meaning" class="hidden mt-2 inline-block px-4 py-1 rounded-full bg-golden/45 text-tealDark font-bold text-sm sm:text-base"></p>
+        </div>
+
+        <!-- الرسمة التوضيحية التفاعلية للمحطة -->
+        <div class="relative rounded-2xl overflow-hidden border-3 border-sand bg-white shadow-inner">
+          <canvas id="station-illustration" class="w-full h-56 sm:h-64 block"></canvas>
+
+          <!-- طبقة نقاط أجزاء الجمل (تظهر فقط في محطة الإبل) -->
+          <div id="camel-hotspots-overlay" class="hidden absolute inset-0">
+            <button type="button" data-part="hump" style="top: 30%; left: 53%;" class="camel-part-dot active" title="السنام">١</button>
+            <button type="button" data-part="eyes" style="top: 25%; left: 23%;" class="camel-part-dot" title="العينان">٢</button>
+            <button type="button" data-part="feet" style="top: 84%; left: 36%;" class="camel-part-dot" title="الأقدام">٣</button>
+            <button type="button" data-part="body" style="top: 52%; left: 50%;" class="camel-part-dot" title="تحمل العطش">٤</button>
+          </div>
+
+          <!-- زر التبديل بين النهار والليل (يظهر فقط في محطة السماء) -->
+          <div id="sky-toggle-overlay" class="hidden absolute bottom-3 left-3 flex items-center gap-2 bg-ivory/95 p-1.5 rounded-full border-2 border-golden shadow-md">
+            <button type="button" id="btn-sky-day" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-golden text-tealDark transition cursor-pointer">
+              مَنْظَرُ النَّهَارِ ☀️
+            </button>
+            <button type="button" id="btn-sky-night" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-slate-600 hover:text-tealDark transition cursor-pointer">
+              مَنْظَرُ اللَّيْلِ 🌙
+            </button>
+          </div>
+        </div>
+
+        <!-- صندوق معلومة جزء الجمل المحدد (خاص بمحطة الإبل) -->
+        <div id="camel-part-card" class="hidden bg-golden/35 border-2 border-golden rounded-2xl p-3.5 text-center transition-all">
+          <p class="text-xs font-bold text-tealDark mb-0.5">اِضْغَطْ عَلَى الْأَرْقَامِ فَوْقَ الْجَمَلِ لِتَتَعَرَّفَ عَلَى عَجَائِبِ خَلْقِهِ:</p>
+          <p id="camel-part-text" class="text-base sm:text-lg font-extrabold text-slate-800">
+            سَنَامٌ يُخَزِّنُ الدُّهُونَ لِيَمُدَّهُ بِالطَّاقَةِ.
+          </p>
+        </div>
+
+        <!-- المعلومات المبسطة -->
+        <div class="bg-tealLight/20 rounded-2xl p-4 border-2 border-tealLight/60">
+          <h4 id="modal-subtitle" class="text-lg font-extrabold text-tealDark mb-2 flex items-center gap-2">
+            <span>🌟</span>
+            <span>تَأَمَّلْ خَلْقَ الْإِبِلِ:</span>
+          </h4>
+          <p id="modal-intro-line" class="hidden text-sm sm:text-base font-bold text-slate-700 mb-2"></p>
+          <ul id="modal-points" class="space-y-2 text-base sm:text-lg font-medium text-slate-800 pr-1">
+          </ul>
+        </div>
+
+        <!-- سؤال التأمل: فَكِّرْ وَعَبِّرْ -->
+        <div class="bg-golden/25 rounded-2xl p-4 border-2 border-golden">
+          <h4 class="text-base sm:text-lg font-extrabold text-tealDark mb-1 flex items-center gap-2">
+            <span>💭</span>
+            <span>فَكِّرْ وَعَبِّرْ:</span>
+          </h4>
+          <p id="modal-question" class="text-base sm:text-lg font-bold text-slate-800">
+            مَا أَكْثَرُ مَا أَثَارَ إِعْجَابَكَ فِي خَلْقِ الْإِبِلِ؟
+          </p>
+        </div>
+      </div>
+
+      <!-- تذييل البطاقة: زر الإغلاق ومتابعة الرحلة -->
+      <div class="p-4 bg-sand/35 border-t-2 border-sand flex items-center justify-center">
+        <button id="modal-continue-btn" class="px-8 py-3 rounded-full bg-tealDark hover:bg-[#06697E] text-ivory font-extrabold text-base sm:text-lg border-2 border-golden shadow-md hover:scale-105 active:scale-95 transition cursor-pointer">
+          إِغْلَاقٌ وَمُتَابَعَةُ الرِّحْلَةِ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. شاشة ختام الرحلة: تَأَمَّلْ وَعَبِّرْ
+       ========================================================= -->
+  <section id="reflection-screen" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-tealDark/85 backdrop-blur-md overflow-y-auto">
+    <div class="storybook-card w-full max-w-3xl rounded-3xl p-5 sm:p-8 my-auto fade-in">
+      <div class="text-center mb-6">
+        <span class="inline-block px-4 py-1 rounded-full bg-golden text-tealDark font-extrabold text-sm mb-2">
+          خِتَامُ الرِّحْلَةِ التَّأَمُّلِيَّةِ 🌟
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-tealDark mb-2">تَأَمَّلْ وَعَبِّرْ</h2>
+        <p class="text-lg sm:text-xl font-bold text-slate-700">
+          «مَا أَكْثَرُ مَا أَثَارَ إِعْجَابَكَ فِي خَلْقِ اللَّهِ تَعَالَى؟ وَلِمَاذَا؟»
+        </p>
+      </div>
+
+      <!-- اختيار أحد العناصر الأربعة -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6" id="reflection-choices">
+        <button type="button" data-choice="الْإِبِلُ" class="choice-card flex flex-col items-center p-3 rounded-2xl bg-white border-3 border-sand hover:border-tealDark transition cursor-pointer">
+          <canvas data-thumb="camel" class="w-full h-20 rounded-xl mb-2"></canvas>
+          <span class="font-extrabold text-tealDark text-base">الْإِبِلُ</span>
+        </button>
+        <button type="button" data-choice="السَّمَاءُ" class="choice-card flex flex-col items-center p-3 rounded-2xl bg-white border-3 border-sand hover:border-tealDark transition cursor-pointer">
+          <canvas data-thumb="sky" class="w-full h-20 rounded-xl mb-2"></canvas>
+          <span class="font-extrabold text-tealDark text-base">السَّمَاءُ</span>
+        </button>
+        <button type="button" data-choice="الْجِبَالُ" class="choice-card flex flex-col items-center p-3 rounded-2xl bg-white border-3 border-sand hover:border-tealDark transition cursor-pointer">
+          <canvas data-thumb="mountains" class="w-full h-20 rounded-xl mb-2"></canvas>
+          <span class="font-extrabold text-tealDark text-base">الْجِبَالُ</span>
+        </button>
+        <button type="button" data-choice="الْأَرْضُ" class="choice-card flex flex-col items-center p-3 rounded-2xl bg-white border-3 border-sand hover:border-tealDark transition cursor-pointer">
+          <canvas data-thumb="earth" class="w-full h-20 rounded-xl mb-2"></canvas>
+          <span class="font-extrabold text-tealDark text-base">الْأَرْضُ</span>
+        </button>
+      </div>
+
+      <!-- مساحة الكتابة والتعبير -->
+      <div class="bg-white/90 rounded-2xl p-4 border-2 border-tealLight mb-5">
+        <label for="student-reflection-input" class="block text-sm sm:text-base font-extrabold text-tealDark mb-2">
+          <span id="selected-choice-label">اِخْتَرْ مَظْهَرًا مِنْ مَظَاهِرِ الْخَلْقِ أَعْلَاهُ، ثُمَّ اكْتُبْ تَأَمُّلَكَ أَوْ عَبِّرْ عَنْهُ شَفَهِيًّا:</span>
+        </label>
+        <textarea id="student-reflection-input" rows="3" placeholder="أَعْجَبَنِي خَلْقُ ... لِأَنَّ اللَّهَ تَعَالَى ..." class="w-full rounded-xl p-3 bg-ivory border-2 border-sand focus:border-tealDark focus:outline-none text-base font-medium text-slate-800 resize-none"></textarea>
+
+        <!-- أزرار التعبير الشفهي أو حفظ البطاقة -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+          <button type="button" id="voice-express-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-tealLight/45 hover:bg-tealLight/70 text-tealDark font-bold text-sm transition cursor-pointer">
+            <span>🎙️</span>
+            <span id="voice-btn-text">عَبِّرْ شَفَهِيًّا بِصَوْتِكَ</span>
+          </button>
+
+          <button type="button" id="save-reflection-btn" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-golden hover:bg-amber-300 text-tealDark font-extrabold text-sm shadow transition cursor-pointer">
+            <span>اعْرِضْ بِطَاقَةَ تَأَمُّلِي</span>
+            <span>💛</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقة التقدير النهائية للتلميذ -->
+      <div id="final-praise-card" class="hidden mb-5 p-4 rounded-2xl bg-gradient-to-l from-tealDark to-[#0A91AE] text-ivory border-3 border-golden text-center shadow-lg fade-in">
+        <p class="text-lg sm:text-xl font-extrabold text-golden mb-1">بَارَكَ اللَّهُ فِيكَ يَا مُتَأَمِّلُ الصَّغِيرُ! 🌟</p>
+        <p id="final-praise-summary" class="text-base sm:text-lg font-medium leading-relaxed"></p>
+        <p class="mt-2 text-sm text-golden/95 font-bold">«سُبْحَانَ اللَّهِ الْخَالِقِ الْعَظِيمِ»</p>
+      </div>
+
+      <!-- أزرار العودة للبيئة الافتراضية -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" id="back-to-360-btn" class="px-6 py-3 rounded-full bg-tealDark text-ivory font-extrabold text-base border-2 border-golden shadow hover:scale-105 transition cursor-pointer">
+          الْعَوْدَةُ إِلَى الْبِيئَةِ ٣٦٠°
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. البرمجة الرسومية والتفاعلية (Canvas Gouache + Three.js + Audio)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         أولًا: بيانات المحتوى التعليمي للمحطات الأربع
+         --------------------------------------------------------- */
+      const STATIONS = {
+        camel: {
+          id: 'camel',
+          badge: 'الْمَحَطَّةُ الْأُولَى',
+          title: 'الْإِبِلُ',
+          verse: '﴿أَفَلَا يَنْظُرُونَ إِلَى الْإِبِلِ كَيْفَ خُلِقَتْ﴾',
+          ref: '[الْغَاشِيَة: ١٧]',
+          meaning: '',
+          subtitle: 'تَأَمَّلْ خَلْقَ الْإِبِلِ:',
+          introLine: 'خَلَقَ اللَّهُ تَعَالَى الْإِبِلَ بِصِفَاتٍ تُسَاعِدُهَا عَلَى الْعَيْشِ فِي الصَّحْرَاءِ:',
+          points: [
+            'سَنَامٌ يُخَزِّنُ الدُّهُونَ.',
+            'رُمُوشٌ طَوِيلَةٌ تَحْمِي عَيْنَيْهَا مِنَ الرِّمَالِ.',
+            'أَقْدَامٌ عَرِيضَةٌ تُسَاعِدُهَا عَلَى السَّيْرِ فَوْقَ الرِّمَالِ.',
+            'قُدْرَةٌ عَلَى تَحَمُّلِ الْعَطَشِ مُدَّةً طَوِيلَةً.'
+          ],
+          question: 'مَا أَكْثَرُ مَا أَثَارَ إِعْجَابَكَ فِي خَلْقِ الْإِبِلِ؟',
+          // إحداثيات 3D في الفضاء الكروي (نصف القطر ~ 450)
+          position3D: { lon: 15, lat: -10 }
+        },
+        sky: {
+          id: 'sky',
+          badge: 'الْمَحَطَّةُ الثَّانِيَةُ',
+          title: 'السَّمَاءُ',
+          verse: '﴿وَإِلَى السَّمَاءِ كَيْفَ رُفِعَتْ﴾',
+          ref: '[الْغَاشِيَة: ١٨]',
+          meaning: 'مَعْنَى رُفِعَتْ: جُعِلَتْ عَالِيَةً فَوْقَنَا.',
+          subtitle: 'تَأَمَّلْ خَلْقَ السَّمَاءِ:',
+          introLine: '',
+          points: [
+            'نَرَى فِيهَا الشَّمْسَ الَّتِي تَمْنَحُنَا الضَّوْءَ وَالدِّفْءَ.',
+            'نَرَى فِيهَا الْغُيُومَ الَّتِي يَنْزِلُ مِنْهَا الْمَطَرُ.',
+            'نَرَى فِيهَا الْقَمَرَ وَالنُّجُومَ لَيْلًا.'
+          ],
+          question: 'بِمَاذَا تَشْعُرُ عِنْدَمَا تَتَأَمَّلُ جَمَالَ السَّمَاءِ وَاتِّسَاعَهَا؟',
+          position3D: { lon: 95, lat: 32 }
+        },
+        mountains: {
+          id: 'mountains',
+          badge: 'الْمَحَطَّةُ الثَّالِثَةُ',
+          title: 'الْجِبَالُ',
+          verse: '﴿وَإِلَى الْجِبَالِ كَيْفَ نُصِبَتْ﴾',
+          ref: '[الْغَاشِيَة: ١٩]',
+          meaning: 'مَعْنَى نُصِبَتْ: أُقِيمَتْ شَامِخَةً وَمُرْتَفِعَةً.',
+          subtitle: 'تَأَمَّلْ خَلْقَ الْجِبَالِ:',
+          introLine: '',
+          points: [
+            'جِبَالٌ عَالِيَةٌ وَشَامِخَةٌ.',
+            'تَخْتَلِفُ فِي أَشْكَالِهَا وَأَحْجَامِهَا.',
+            'تَعِيشُ فِيهَا بَعْضُ الْحَيَوَانَاتِ وَالنَّبَاتَاتِ.'
+          ],
+          question: 'مَا الَّذِي يُثِيرُ إِعْجَابَكَ عِنْدَمَا تَنْظُرُ إِلَى الْجِبَالِ؟',
+          position3D: { lon: 185, lat: 8 }
+        },
+        earth: {
+          id: 'earth',
+          badge: 'الْمَحَطَّةُ الرَّابِعَةُ',
+          title: 'الْأَرْضُ',
+          verse: '﴿وَإِلَى الْأَرْضِ كَيْفَ سُطِحَتْ﴾',
+          ref: '[الْغَاشِيَة: ٢٠]',
+          meaning: 'مَعْنَى سُطِحَتْ: بُسِطَتْ وَمُهِّدَتْ لِلْعَيْشِ عَلَيْهَا.',
+          subtitle: 'تَأَمَّلْ خَلْقَ الْأَرْضِ:',
+          introLine: 'هَيَّأَ اللَّهُ تَعَالَى الْأَرْضَ لَنَا حَتَّى نَسْتَطِيعَ:',
+          points: [
+            'السَّيْرَ وَالتَّنَقُّلَ عَلَيْهَا.',
+            'بِنَاءَ الْمَنَازِلِ.',
+            'زِرَاعَةَ النَّبَاتَاتِ.',
+            'الِانْتِفَاعَ بِالْمَاءِ.'
+          ],
+          question: 'كَيْفَ تَشْكُرُ اللَّهَ تَعَالَى عَلَى مَا هَيَّأَهُ لَنَا فِي الْأَرْضِ؟',
+          position3D: { lon: 275, lat: -14 }
+        }
+      };
+
+      const CAMEL_PARTS = {
+        hump: 'سَنَامٌ يُخَزِّنُ الدُّهُونَ لِيَمُدَّهُ بِالطَّاقَةِ.',
+        eyes: 'رُمُوشٌ طَوِيلَةٌ تَحْمِي عَيْنَيْهِ مِنَ الرِّمَالِ.',
+        feet: 'أَقْدَامٌ عَرِيضَةٌ تُسَاعِدُهُ عَلَى السَّيْرِ فَوْقَ الرِّمَالِ.',
+        body: 'قُدْرَةٌ عَجِيبَةٌ عَلَى تَحَمُّلِ الْعَطَشِ مُدَّةً طَوِيلَةً.'
+      };
+
+      /* ---------------------------------------------------------
+         ثانيًا: حالة التطبيق (State)
+         --------------------------------------------------------- */
+      const state = {
+        explored: new Set(),
+        currentStation: null,
+        skyMode: 'day', // 'day' | 'night'
+        reflectionShownOnce: false,
+        selectedReflectionChoice: '',
+        audioEnabled: false
+      };
+
+      /* ---------------------------------------------------------
+         ثالثًا: دوال مساعدة للرسم بأسلوب القواش الناعم (Soft Gouache)
+         --------------------------------------------------------- */
+      function addPainterlyTexture(ctx, w, h, alpha = 0.04) {
+        ctx.save();
+        for (let i = 0; i < 1800; i++) {
+          const x = Math.random() * w;
+          const y = Math.random() * h;
+          const r = 4 + Math.random() * 18;
+          ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(8,126,151,${alpha * 0.7})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y, r, r * 0.6, Math.random() * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSoftCloud(ctx, cx, cy, scale, isNight = false) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = isNight ? 'rgba(200, 225, 235, 0.28)' : 'rgba(255, 252, 244, 0.88)';
+        const puffs = [
+          [0, 0, 36],
+          [-32, 8, 26],
+          [34, 8, 28],
+          [-16, -12, 24],
+          [18, -10, 26]
+        ];
+        puffs.forEach(([px, py, pr]) => {
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawBird(ctx, x, y, scale = 1, color = '#065A6C') {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 2);
+        ctx.quadraticCurveTo(-7, -8, 0, 0);
+        ctx.quadraticCurveTo(7, -8, 14, 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawStylizedCamel(ctx, x, y, scale = 1, flip = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(flip ? -scale : scale, scale);
+
+        // ظل ناعم تحت الجمل
+        ctx.fillStyle = 'rgba(138, 102, 56, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(0, 82, 72, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الأرجل الخلفية
+        ctx.fillStyle = '#B88446';
+        ctx.beginPath();
+        ctx.roundRect(24, 15, 11, 64, 5);
+        ctx.roundRect(-24, 15, 11, 64, 5);
+        ctx.fill();
+
+        // الأرجل الأمامية
+        ctx.fillStyle = '#C99654';
+        ctx.beginPath();
+        ctx.roundRect(36, 18, 12, 64, 6);
+        ctx.roundRect(-36, 18, 12, 64, 6);
+        ctx.fill();
+
+        // الخف العريض
+        ctx.fillStyle = '#8D6130';
+        [-30, -18, 30, 42].forEach((lx) => {
+          ctx.beginPath();
+          ctx.ellipse(lx, 80, 10, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // الجسم والسنام الواحد الواضح
+        ctx.fillStyle = '#D6A461';
+        ctx.beginPath();
+        ctx.moveTo(-45, 12);
+        ctx.quadraticCurveTo(-48, -18, -20, -18);
+        // السنام
+        ctx.quadraticCurveTo(0, -64, 22, -18);
+        ctx.quadraticCurveTo(48, -15, 45, 15);
+        ctx.quadraticCurveTo(40, 34, 0, 34);
+        ctx.quadraticCurveTo(-40, 34, -45, 12);
+        ctx.fill();
+
+        // إضاءة ذهبية دافئة أعلى السنام والظهر
+        ctx.fillStyle = 'rgba(255, 223, 145, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(1, -30, 16, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الرقبة المنحنية والرأس
+        ctx.strokeStyle = '#D6A461';
+        ctx.lineWidth = 17;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-40, 5);
+        ctx.quadraticCurveTo(-68, 8, -72, -32);
+        ctx.stroke();
+
+        // الرأس
+        ctx.fillStyle = '#DDA966';
+        ctx.beginPath();
+        ctx.ellipse(-80, -36, 17, 11, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الأذن الصغيرة
+        ctx.fillStyle = '#C48D48';
+        ctx.beginPath();
+        ctx.ellipse(-67, -45, 4, 7, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // العين والرموش الطويلة
+        ctx.fillStyle = '#2C221E';
+        ctx.beginPath();
+        ctx.arc(-82, -38, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2C221E';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-84, -41);
+        ctx.lineTo(-88, -45);
+        ctx.moveTo(-81, -41);
+        ctx.lineTo(-83, -46);
+        ctx.stroke();
+
+        // الذيل الصغير
+        ctx.strokeStyle = '#B88446';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(45, -2);
+        ctx.quadraticCurveTo(56, 8, 53, 24);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawTree(ctx, x, y, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        // جذع الشجرة
+        ctx.fillStyle = '#7A5230';
+        ctx.beginPath();
+        ctx.roundRect(-6, 0, 12, 36, 4);
+        ctx.fill();
+
+        // أوراق الشجرة بأسلوب القواش
+        ctx.fillStyle = '#3C8D63';
+        ctx.beginPath();
+        ctx.arc(0, -12, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#53A878';
+        ctx.beginPath();
+        ctx.arc(-14, -4, 18, 0, Math.PI * 2);
+        ctx.arc(14, -4, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 223, 145, 0.35)';
+        ctx.beginPath();
+        ctx.arc(-6, -20, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* ---------------------------------------------------------
+         رابعًا: رسم المشهد الافتتاحي (الطفل العربي يتأمل الطبيعة)
+         --------------------------------------------------------- */
+      function renderIntroCanvas() {
+        const canvas = document.getElementById('intro-canvas');
+        if (!canvas) return;
+        const w = (canvas.width = window.innerWidth);
+        const h = (canvas.height = window.innerHeight);
+        const ctx = canvas.getContext('2d');
+
+        // سماء تركوازية متدرجة مع إضاءة ذهبية
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+        skyGrad.addColorStop(0, '#087E97');
+        skyGrad.addColorStop(0.55, '#A6D3D8');
+        skyGrad.addColorStop(1, '#FFDF91');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // الشمس الدافئة
+        const sunX = w * 0.22;
+        const sunY = h * 0.24;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 140);
+        sunGlow.addColorStop(0, '#FFFDF5');
+        sunGlow.addColorStop(0.3, '#FFDF91');
+        sunGlow.addColorStop(1, 'rgba(255, 223, 145, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 140, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الغيوم والطيور
+        drawSoftCloud(ctx, w * 0.75, h * 0.18, 1.1);
+        drawSoftCloud(ctx, w * 0.48, h * 0.14, 0.8);
+        drawBird(ctx, w * 0.35, h * 0.2, 1.1);
+        drawBird(ctx, w * 0.39, h * 0.17, 0.85);
+
+        // الجبال الشامخة في الخلفية
+        ctx.fillStyle = '#6E9AA4';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.62);
+        ctx.lineTo(w * 0.18, h * 0.36);
+        ctx.lineTo(w * 0.38, h * 0.56);
+        ctx.lineTo(w * 0.56, h * 0.32);
+        ctx.lineTo(w * 0.78, h * 0.54);
+        ctx.lineTo(w * 0.92, h * 0.4);
+        ctx.lineTo(w, h * 0.58);
+        ctx.lineTo(w, h * 0.7);
+        ctx.lineTo(0, h * 0.7);
+        ctx.closePath();
+        ctx.fill();
+
+        // إضاءة ذهبية على قمم الجبال
+        ctx.fillStyle = '#9BB8BD';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.56, h * 0.32);
+        ctx.lineTo(w * 0.64, h * 0.54);
+        ctx.lineTo(w * 0.48, h * 0.54);
+        ctx.closePath();
+        ctx.fill();
+
+        // الأرض الممتدة والرمال الدافئة
+        const groundGrad = ctx.createLinearGradient(0, h * 0.56, 0, h);
+        groundGrad.addColorStop(0, '#E8D5B3');
+        groundGrad.addColorStop(0.5, '#DEC08E');
+        groundGrad.addColorStop(1, '#C5A26E');
+        ctx.fillStyle = groundGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.62);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.54, w, h * 0.64);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // واحة خضراء ومجرى مائي صغير على اليسار
+        ctx.fillStyle = '#67A879';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.2, h * 0.72, w * 0.24, h * 0.08, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#5BB5C9';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.05, h * 0.73);
+        ctx.quadraticCurveTo(w * 0.22, h * 0.7, w * 0.34, h * 0.78);
+        ctx.stroke();
+
+        drawTree(ctx, w * 0.14, h * 0.66, 0.95);
+        drawTree(ctx, w * 0.26, h * 0.68, 0.8);
+
+        // إبل في المسافة المتوسطة يمينًا
+        drawStylizedCamel(ctx, w * 0.78, h * 0.66, 0.65, false);
+        drawStylizedCamel(ctx, w * 0.87, h * 0.69, 0.5, true);
+
+        // الطفل العربي بالثوب الأبيض في المقدمة يتأمل المشهد
+        const childX = w * 0.16;
+        const childY = h * 0.85;
+        ctx.save();
+        ctx.translate(childX, childY);
+        const s = Math.min(w, h) / 680;
+        ctx.scale(s, s);
+
+        // ظل الطفل
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(0, 75, 36, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الثوب الأبيض
+        ctx.fillStyle = '#F9F6ED';
+        ctx.beginPath();
+        ctx.moveTo(-22, -25);
+        ctx.lineTo(22, -25);
+        ctx.lineTo(30, 70);
+        ctx.lineTo(-30, 70);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#E8D5B3';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // الذراع الممدودة للتأمل
+        ctx.fillStyle = '#F9F6ED';
+        ctx.beginPath();
+        ctx.roundRect(14, -20, 32, 12, 6);
+        ctx.fill();
+
+        // الرأس والطاقية البيضاء
+        ctx.fillStyle = '#D99B72';
+        ctx.beginPath();
+        ctx.arc(0, -42, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(0, -47, 17.5, Math.PI, 0);
+        ctx.fill();
+
+        ctx.restore();
+
+        addPainterlyTexture(ctx, w, h, 0.03);
+      }
+
+      /* ---------------------------------------------------------
+         خامسًا: توليد نسيج البانوراما 360° (Equirectangular 2:1)
+         --------------------------------------------------------- */
+      function createPanoramaTexture(mode = 'day') {
+        const w = 2048;
+        const h = 1024;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        const isNight = mode === 'night';
+
+        // 1. السماء الواسعة (النصف العلوي من الكرة البانورامية)
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+        if (!isNight) {
+          skyGrad.addColorStop(0, '#087E97');
+          skyGrad.addColorStop(0.52, '#6BBBC7');
+          skyGrad.addColorStop(0.85, '#A6D3D8');
+          skyGrad.addColorStop(1, '#FFDF91');
+        } else {
+          skyGrad.addColorStop(0, '#042A38');
+          skyGrad.addColorStop(0.55, '#084C61');
+          skyGrad.addColorStop(1, '#1B6B7D');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h * 0.58);
+
+        // الشمس أو القمر والنجوم في قطاع السماء (حول lon = 95 => x ~ 1560)
+        const skyCenterX = w * 0.76;
+        if (!isNight) {
+          const sunGlow = ctx.createRadialGradient(skyCenterX, h * 0.22, 15, skyCenterX, h * 0.22, 170);
+          sunGlow.addColorStop(0, '#FFFDF7');
+          sunGlow.addColorStop(0.28, '#FFDF91');
+          sunGlow.addColorStop(1, 'rgba(255, 223, 145, 0)');
+          ctx.fillStyle = sunGlow;
+          ctx.beginPath();
+          ctx.arc(skyCenterX, h * 0.22, 170, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // نجوم متلألئة
+          ctx.fillStyle = '#FFF8DC';
+          for (let i = 0; i < 160; i++) {
+            const sx = Math.random() * w;
+            const sy = Math.random() * (h * 0.44);
+            const sr = 1 + Math.random() * 2.5;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // الهلال المضيء
+          ctx.fillStyle = '#FFDF91';
+          ctx.beginPath();
+          ctx.arc(skyCenterX, h * 0.22, 42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#063B4D';
+          ctx.beginPath();
+          ctx.arc(skyCenterX - 14, h * 0.2, 36, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // الغيوم والطيور موزعة بتناغم حول الأفق
+        [180, 520, 920, 1340, 1760].forEach((cx, idx) => {
+          drawSoftCloud(ctx, cx, h * (0.16 + (idx % 3) * 0.05), 1.15, isNight);
+        });
+        drawBird(ctx, skyCenterX - 130, h * 0.26, 1.3, isNight ? '#A6D3D8' : '#065A6C');
+        drawBird(ctx, skyCenterX - 95, h * 0.23, 1.0, isNight ? '#A6D3D8' : '#065A6C');
+        drawBird(ctx, skyCenterX + 120, h * 0.28, 1.1, isNight ? '#A6D3D8' : '#065A6C');
+
+        // 2. الجبال الشامخة (تبرز بوضوح في قطاع الجبال lon ~ 185 => x ~ 1048 وتمتد بسلاسة على خط الأفق)
+        const horizonY = h * 0.53;
+        ctx.fillStyle = isNight ? '#1D4959' : '#6A949E';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        const ridgePoints = [
+          [0, horizonY - 25],
+          [160, horizonY - 55],
+          [340, horizonY - 20],
+          [560, horizonY - 70],
+          [780, horizonY - 40],
+          // قمم الجبال الشامخة الرئيسية
+          [920, horizonY - 195],
+          [1045, horizonY - 265],
+          [1170, horizonY - 175],
+          [1280, horizonY - 220],
+          [1410, horizonY - 75],
+          [1650, horizonY - 45],
+          [1880, horizonY - 65],
+          [w, horizonY - 25]
+        ];
+        ridgePoints.forEach(([px, py]) => ctx.lineTo(px, py));
+        ctx.lineTo(w, horizonY + 40);
+        ctx.lineTo(0, horizonY + 40);
+        ctx.closePath();
+        ctx.fill();
+
+        // تدرجات مضيئة على منحدرات الجبال الشامخة
+        ctx.fillStyle = isNight ? '#2B6275' : '#96B8BE';
+        ctx.beginPath();
+        ctx.moveTo(1045, horizonY - 265);
+        ctx.lineTo(1115, horizonY - 60);
+        ctx.lineTo(985, horizonY - 60);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(1280, horizonY - 220);
+        ctx.lineTo(1340, horizonY - 60);
+        ctx.lineTo(1225, horizonY - 60);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. الأرض الممتدة (النصف السفلي من البانوراما: يجمع الصحراء الرملية والأرض الخضراء والمجرى المائي)
+        const groundGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+        if (!isNight) {
+          groundGrad.addColorStop(0, '#E8D5B3');
+          groundGrad.addColorStop(0.45, '#DFC393');
+          groundGrad.addColorStop(1, '#C9A66B');
+        } else {
+          groundGrad.addColorStop(0, '#2C3E4C');
+          groundGrad.addColorStop(0.5, '#22323E');
+          groundGrad.addColorStop(1, '#19252E');
+        }
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, horizonY, w, h - horizonY);
+
+        // كثبان رملية ناعمة في قطاع الإبل (lon ~ 15 => x ~ 110 و x ~ 1960)
+        ctx.fillStyle = isNight ? 'rgba(65, 85, 95, 0.5)' : 'rgba(255, 223, 145, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(150, horizonY + 95, 260, 48, 0, 0, Math.PI * 2);
+        ctx.ellipse(1940, horizonY + 95, 260, 48, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // قطاع الأرض الممهدة والخضراء (lon ~ 275 => x ~ 540)
+        const earthX = w * 0.26;
+        ctx.fillStyle = isNight ? '#244D42' : '#73B27E';
+        ctx.beginPath();
+        ctx.ellipse(earthX, horizonY + 115, 310, 85, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // طريق ممهد لطيف
+        ctx.strokeStyle = isNight ? '#4E5D66' : '#F3E7CE';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(earthX - 180, horizonY + 145);
+        ctx.quadraticCurveTo(earthX, horizonY + 95, earthX + 190, horizonY + 155);
+        ctx.stroke();
+
+        // مجرى مائي صافي
+        ctx.strokeStyle = isNight ? '#1E6075' : '#4FB3C8';
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(earthX - 130, horizonY + 75);
+        ctx.quadraticCurveTo(earthX + 20, horizonY + 135, earthX + 145, horizonY + 85);
+        ctx.stroke();
+
+        // منزل ريفي صغير دافئ
+        ctx.save();
+        ctx.translate(earthX - 55, horizonY + 72);
+        ctx.fillStyle = isNight ? '#8C7A65' : '#F9F6ED';
+        ctx.fillRect(-26, -22, 52, 34);
+        ctx.fillStyle = isNight ? '#5C3A28' : '#C96F4B';
+        ctx.beginPath();
+        ctx.moveTo(-32, -22);
+        ctx.lineTo(0, -44);
+        ctx.lineTo(32, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#087E97';
+        ctx.fillRect(-7, -6, 14, 18);
+        ctx.restore();
+
+        // أشجار ونباتات حول الأرض والمجرى المائي
+        drawTree(ctx, earthX + 45, horizonY + 58, 1.15);
+        drawTree(ctx, earthX + 110, horizonY + 82, 0.95);
+        drawTree(ctx, earthX - 125, horizonY + 86, 1.05);
+
+        // رسم الإبل الواضحة في قطاع الإبل (lon ~ 15 => x ~ 110 و x ~ 1965)
+        drawStylizedCamel(ctx, 115, horizonY + 95, 1.15, false);
+        drawStylizedCamel(ctx, 1955, horizonY + 105, 0.92, true);
+
+        // إضافة ملمس القواش الفني الناعم
+        addPainterlyTexture(ctx, w, h, 0.025);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.needsUpdate = true;
+        return texture;
+      }
+
+      /* ---------------------------------------------------------
+         سادسًا: الرسومات التوضيحية التفصيلية داخل نوافذ المحطات
+         --------------------------------------------------------- */
+      function drawStationIllustration(stationId) {
+        const canvas = document.getElementById('station-illustration');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = (canvas.width = Math.max(600, rect.width * 2));
+        const h = (canvas.height = Math.max(320, rect.height * 2));
+        const ctx = canvas.getContext('2d');
+
+        if (stationId === 'camel') {
+          // خلفية صحراوية دافئة
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#A6D3D8');
+          bg.addColorStop(0.58, '#FFDF91');
+          bg.addColorStop(1, '#E8D5B3');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // كثبان رملية ناعمة
+          ctx.fillStyle = '#DEC08E';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.68);
+          ctx.quadraticCurveTo(w * 0.35, h * 0.56, w * 0.7, h * 0.68);
+          ctx.quadraticCurveTo(w * 0.88, h * 0.73, w, h * 0.65);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+
+          drawSoftCloud(ctx, w * 0.8, h * 0.2, 0.9);
+          // رسم الجمل الكبير في المنتصف ليتطابق مع النقاط التفاعلية الأربعة
+          drawStylizedCamel(ctx, w * 0.52, h * 0.54, Math.min(w, h) / 215, false);
+        } else if (stationId === 'sky') {
+          const isNight = state.skyMode === 'night';
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          if (!isNight) {
+            bg.addColorStop(0, '#087E97');
+            bg.addColorStop(0.6, '#A6D3D8');
+            bg.addColorStop(1, '#FFDF91');
+          } else {
+            bg.addColorStop(0, '#042533');
+            bg.addColorStop(0.6, '#084B61');
+            bg.addColorStop(1, '#196478');
+          }
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          if (!isNight) {
+            // الشمس المشرقة
+            const sunG = ctx.createRadialGradient(w * 0.25, h * 0.34, 12, w * 0.25, h * 0.34, 110);
+            sunG.addColorStop(0, '#FFFDF7');
+            sunG.addColorStop(0.35, '#FFDF91');
+            sunG.addColorStop(1, 'rgba(255,223,145,0)');
+            ctx.fillStyle = sunG;
+            ctx.beginPath();
+            ctx.arc(w * 0.25, h * 0.34, 110, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawSoftCloud(ctx, w * 0.58, h * 0.32, 1.35, false);
+            drawSoftCloud(ctx, w * 0.8, h * 0.48, 1.05, false);
+            // قطرات مطر لطيفة تحت الغيمة
+            ctx.strokeStyle = '#087E97';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            for (let i = -2; i <= 2; i++) {
+              ctx.beginPath();
+              ctx.moveTo(w * 0.58 + i * 18, h * 0.48);
+              ctx.lineTo(w * 0.58 + i * 18 - 6, h * 0.56);
+              ctx.stroke();
+            }
+          } else {
+            // نجوم متلألئة وقمر
+            ctx.fillStyle = '#FFF8DC';
+            for (let i = 0; i < 65; i++) {
+              ctx.beginPath();
+              ctx.arc(Math.random() * w, Math.random() * h * 0.85, 1.5 + Math.random() * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = '#FFDF91';
+            ctx.beginPath();
+            ctx.arc(w * 0.28, h * 0.36, 44, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#063A4B';
+            ctx.beginPath();
+            ctx.arc(w * 0.28 - 15, h * 0.33, 38, 0, Math.PI * 2);
+            ctx.fill();
+            drawSoftCloud(ctx, w * 0.68, h * 0.42, 1.1, true);
+          }
+        } else if (stationId === 'mountains') {
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#087E97');
+          bg.addColorStop(0.5, '#A6D3D8');
+          bg.addColorStop(1, '#FFDF91');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          drawSoftCloud(ctx, w * 0.22, h * 0.22, 1.0);
+          drawBird(ctx, w * 0.62, h * 0.24, 1.2);
+          drawBird(ctx, w * 0.68, h * 0.2, 0.9);
+
+          // سلسلة جبال شاهقة
+          ctx.fillStyle = '#5B8894';
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, h * 0.62);
+          ctx.lineTo(w * 0.24, h * 0.22);
+          ctx.lineTo(w * 0.48, h * 0.58);
+          ctx.lineTo(w * 0.72, h * 0.16);
+          ctx.lineTo(w, h * 0.55);
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+
+          // جوانب مضاءة بالشمس الذهبية
+          ctx.fillStyle = '#8FB4BC';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.72, h * 0.16);
+          ctx.lineTo(w * 0.85, h * 0.75);
+          ctx.lineTo(w * 0.56, h * 0.75);
+          ctx.closePath();
+          ctx.fill();
+
+          // سفوح خضراء وشجيرات جبلية في الأسفل
+          ctx.fillStyle = '#6AA678';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.82);
+          ctx.quadraticCurveTo(w * 0.5, h * 0.7, w, h * 0.84);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+          drawTree(ctx, w * 0.18, h * 0.76, 0.85);
+          drawTree(ctx, w * 0.82, h * 0.78, 0.8);
+        } else if (stationId === 'earth') {
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#A6D3D8');
+          bg.addColorStop(0.45, '#E8F4EA');
+          bg.addColorStop(1, '#79B784');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // أرض منبسطة ممهّدة
+          ctx.fillStyle = '#73B27E';
+          ctx.fillRect(0, h * 0.42, w, h * 0.58);
+
+          // طريق ممهد للسير والتنقل
+          ctx.fillStyle = '#F3E7CE';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.08, h);
+          ctx.quadraticCurveTo(w * 0.35, h * 0.65, w * 0.45, h * 0.45);
+          ctx.lineTo(w * 0.54, h * 0.45);
+          ctx.quadraticCurveTo(w * 0.48, h * 0.68, w * 0.28, h);
+          ctx.closePath();
+          ctx.fill();
+
+          // مجرى مائي صافي
+          ctx.fillStyle = '#4FB3C8';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.72, h * 0.44);
+          ctx.quadraticCurveTo(w * 0.62, h * 0.72, w * 0.84, h);
+          ctx.lineTo(w * 0.96, h);
+          ctx.quadraticCurveTo(w * 0.74, h * 0.72, w * 0.8, h * 0.44);
+          ctx.closePath();
+          ctx.fill();
+
+          // منزل ريفي دافئ
+          ctx.save();
+          ctx.translate(w * 0.25, h * 0.55);
+          ctx.fillStyle = '#F9F6ED';
+          ctx.beginPath();
+          ctx.roundRect(-45, -35, 90, 62, 6);
+          ctx.fill();
+          ctx.fillStyle = '#C96F4B';
+          ctx.beginPath();
+          ctx.moveTo(-55, -35);
+          ctx.lineTo(0, -72);
+          ctx.lineTo(55, -35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#087E97';
+          ctx.beginPath();
+          ctx.roundRect(-12, -5, 24, 32, 4);
+          ctx.fill();
+          ctx.fillStyle = '#FFDF91';
+          ctx.fillRect(-34, -18, 16, 16);
+          ctx.fillRect(18, -18, 16, 16);
+          ctx.restore();
+
+          // أشجار مثمرة ونباتات
+          drawTree(ctx, w * 0.58, h * 0.48, 1.15);
+          drawTree(ctx, w * 0.67, h * 0.58, 0.95);
+          drawTree(ctx, w * 0.1, h * 0.52, 0.9);
+        }
+
+        addPainterlyTexture(ctx, w, h, 0.02);
+      }
+
+      /* رسم المصغرات في شاشة الختام */
+      function renderReflectionThumbnails() {
+        document.querySelectorAll('[data-thumb]').forEach((canvas) => {
+          const type = canvas.getAttribute('data-thumb');
+          const w = (canvas.width = 240);
+          const h = (canvas.height = 140);
+          const ctx = canvas.getContext('2d');
+          if (type === 'camel') {
+            ctx.fillStyle = '#FFDF91';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#E8D5B3';
+            ctx.fillRect(0, h * 0.65, w, h * 0.35);
+            drawStylizedCamel(ctx, w * 0.52, h * 0.54, 0.65, false);
+          } else if (type === 'sky') {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#087E97');
+            g.addColorStop(1, '#A6D3D8');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#FFDF91';
+            ctx.beginPath();
+            ctx.arc(65, 45, 22, 0, Math.PI * 2);
+            ctx.fill();
+            drawSoftCloud(ctx, 155, 65, 0.85, false);
+          } else if (type === 'mountains') {
+            ctx.fillStyle = '#A6D3D8';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#5B8894';
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(75, 32);
+            ctx.lineTo(135, 85);
+            ctx.lineTo(185, 26);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+          } else if (type === 'earth') {
+            ctx.fillStyle = '#A6D3D8';
+            ctx.fillRect(0, 0, w, h * 0.45);
+            ctx.fillStyle = '#73B27E';
+            ctx.fillRect(0, h * 0.45, w, h * 0.55);
+            drawTree(ctx, 85, 72, 0.85);
+            drawTree(ctx, 155, 80, 0.7);
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------
+         سابعًا: مولّد أصوات الطبيعة الهادئة (Web Audio API - دون موسيقى)
+         --------------------------------------------------------- */
+      class NatureSoundscape {
+        constructor() {
+          this.ctx = null;
+          this.isPlaying = false;
+          this.masterGain = null;
+          this.birdTimer = null;
+        }
+
+        toggle() {
+          if (this.isPlaying) {
+            this.stop();
+            return false;
+          } else {
+            this.start();
+            return true;
+          }
+        }
+
+        start() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(0.01, this.ctx.currentTime);
+            this.masterGain.gain.linearRampToValueAtTime(0.22, this.ctx.currentTime + 1.5);
+            this.masterGain.connect(this.ctx.destination);
+
+            // نسيم هادئ وخرير ماء خفيف باستخدام ضوضاء وردية مفلترة
+            const bufferSize = 2 * this.ctx.sampleRate;
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < bufferSize; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99765 * b0 + white * 0.099046;
+              b1 = 0.96300 * b1 + white * 0.2965164;
+              b2 = 0.57000 * b2 + white * 1.0526913;
+              output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.06;
+            }
+
+            const whiteNoise = this.ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 340;
+
+            whiteNoise.connect(filter);
+            filter.connect(this.masterGain);
+            whiteNoise.start(0);
+            this.noiseNode = whiteNoise;
+
+            // زقزقة عصافير لطيفة متباعدة
+            this.birdTimer = setInterval(() => {
+              if (this.isPlaying) this.chirp();
+            }, 4200);
+
+            this.isPlaying = true;
+          } catch (e) {
+            console.warn('Audio init skipped:', e);
+          }
+        }
+
+        chirp() {
+          if (!this.ctx || !this.masterGain) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const baseFreq = 2100 + Math.random() * 650;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.28, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.95, now + 0.18);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+
+        stop() {
+          this.isPlaying = false;
+          if (this.birdTimer) clearInterval(this.birdTimer);
+          if (this.noiseNode) {
+            try { this.noiseNode.stop(); } catch (_) {}
+          }
+        }
+      }
+
+      const soundscape = new NatureSoundscape();
+
+      /* ---------------------------------------------------------
+         ثامنًا: محرك البيئة الافتراضية 360° عبر Three.js
+         --------------------------------------------------------- */
+      let scene, camera, renderer, sphereMesh;
+      let isUserInteracting = false;
+      let onPointerDownX = 0, onPointerDownY = 0;
+      let lon = 15, onPointerDownLon = 0;
+      let lat = 2, onPointerDownLat = 0;
+      let targetLon = null, targetLat = null;
+      let pendingStationToOpen = null;
+      const hotspotElements = {};
+
+      function latLonToVector3(latDeg, lonDeg, radius = 460) {
+        const phi = THREE.MathUtils.degToRad(90 - latDeg);
+        const theta = THREE.MathUtils.degToRad(lonDeg);
+        return new THREE.Vector3(
+          radius * Math.sin(phi) * Math.cos(theta),
+          radius * Math.cos(phi),
+          radius * Math.sin(phi) * Math.sin(theta)
+        );
+      }
+
+      function initThreePanorama() {
+        const container = document.getElementById('panorama-container');
+        scene = new THREE.Scene();
+
+        camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 1, 1100);
+        camera.target = new THREE.Vector3(0, 0, 0);
+
+        const geometry = new THREE.SphereGeometry(500, 64, 40);
+        // عكس الإحداثيات الأفقية للعرض من داخل الكرة
+        geometry.scale(-1, 1, 1);
+
+        const material = new THREE.MeshBasicMaterial({
+          map: createPanoramaTexture('day')
+        });
+
+        sphereMesh = new THREE.Mesh(geometry, material);
+        scene.add(sphereMesh);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        createHotspotMarkers();
+        bindPanoramaEvents(container);
+        window.addEventListener('resize', onWindowResize);
+      }
+
+      function updatePanoramaSky(mode) {
+        if (!sphereMesh) return;
+        const newTex = createPanoramaTexture(mode);
+        if (sphereMesh.material.map) sphereMesh.material.map.dispose();
+        sphereMesh.material.map = newTex;
+        sphereMesh.material.needsUpdate = true;
+      }
+
+      function createHotspotMarkers() {
+        const layer = document.getElementById('hotspots-layer');
+        layer.innerHTML = '';
+
+        const icons = {
+          camel: '🐪',
+          sky: '☀️',
+          mountains: '⛰️',
+          earth: '🌿'
+        };
+
+        Object.values(STATIONS).forEach((st) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'hotspot-marker';
+          wrapper.innerHTML = `
+            <button type="button" class="hotspot-btn" aria-label="استكشف ${st.title}">
+              <span class="hotspot-pulse"></span>
+              <span class="text-lg">${icons[st.id]}</span>
+              <span>${st.title}</span>
+              <span class="explored-check hidden text-emerald-700 font-black">✓</span>
+            </button>
+          `;
+          wrapper.querySelector('button').addEventListener('click', (e) => {
+            e.stopPropagation();
+            focusAndOpenStation(st.id);
+          });
+          layer.appendChild(wrapper);
+          hotspotElements[st.id] = {
+            el: wrapper,
+            vec3: latLonToVector3(st.position3D.lat, st.position3D.lon, 460)
+          };
+        });
+      }
+
+      function updateHotspotsScreenPositions() {
+        if (!camera) return;
+        const halfW = window.innerWidth / 2;
+        const halfH = window.innerHeight / 2;
+
+        // متجه اتجاه الكاميرا الأمامي للتحقق من وجود النقطة أمام المشاهد وليس خلفه
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+
+        Object.entries(hotspotElements).forEach(([id, item]) => {
+          const toPoint = item.vec3.clone().normalize();
+          const dot = camDir.dot(toPoint);
+
+          if (dot <= 0.15) {
+            item.el.style.opacity = '0';
+            item.el.style.pointerEvents = 'none';
+            return;
+          }
+
+          const projected = item.vec3.clone().project(camera);
+          const x = projected.x * halfW + halfW;
+          const y = -projected.y * halfH + halfH;
+
+          item.el.style.left = `${x}px`;
+          item.el.style.top = `${y}px`;
+          item.el.style.opacity = '1';
+          item.el.style.pointerEvents = 'auto';
+
+          // إظهار علامة الإنجاز على النقطة إذا استكشفها التلميذ
+          const check = item.el.querySelector('.explored-check');
+          if (state.explored.has(id)) {
+            check.classList.remove('hidden');
+          }
+        });
+      }
+
+      function bindPanoramaEvents(container) {
+        container.addEventListener('pointerdown', (event) => {
+          isUserInteracting = true;
+          targetLon = null;
+          targetLat = null;
+          pendingStationToOpen = null;
+          onPointerDownX = event.clientX;
+          onPointerDownY = event.clientY;
+          onPointerDownLon = lon;
+          onPointerDownLat = lat;
+        });
+
+        window.addEventListener('pointermove', (event) => {
+          if (!isUserInteracting) return;
+          const sensitivity = window.innerWidth < 640 ? 0.24 : 0.16;
+          lon = (onPointerDownX - event.clientX) * sensitivity + onPointerDownLon;
+          lat = (event.clientY - onPointerDownY) * sensitivity + onPointerDownLat;
+        });
+
+        window.addEventListener('pointerup', () => {
+          isUserInteracting = false;
+        });
+      }
+
+      function onWindowResize() {
+        renderIntroCanvas();
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      function animatePanorama() {
+        requestAnimationFrame(animatePanorama);
+        if (!renderer || !scene || !camera) return;
+
+        // تحريك ناعم للكاميرا عند الضغط على أحد العناصر
+        if (targetLon !== null && targetLat !== null) {
+          let diffLon = ((targetLon - lon + 540) % 360) - 180;
+          const diffLat = targetLat - lat;
+
+          lon += diffLon * 0.08;
+          lat += diffLat * 0.08;
+
+          if (Math.abs(diffLon) < 0.8 && Math.abs(diffLat) < 0.8) {
+            lon = targetLon;
+            lat = targetLat;
+            targetLon = null;
+            targetLat = null;
+            if (pendingStationToOpen) {
+              const stId = pendingStationToOpen;
+              pendingStationToOpen = null;
+              openStationModal(stId);
+            }
+          }
+        }
+
+        lat = Math.max(-65, Math.min(70, lat));
+        const phi = THREE.MathUtils.degToRad(90 - lat);
+        const theta = THREE.MathUtils.degToRad(lon);
+
+        camera.target.x = 500 * Math.sin(phi) * Math.cos(theta);
+        camera.target.y = 500 * Math.cos(phi);
+        camera.target.z = 500 * Math.sin(phi) * Math.sin(theta);
+
+        camera.lookAt(camera.target);
+        renderer.render(scene, camera);
+        updateHotspotsScreenPositions();
+      }
+
+      /* ---------------------------------------------------------
+         تاسعًا: التفاعل مع المحطات والنوافذ التعليمية
+         --------------------------------------------------------- */
+      function focusAndOpenStation(stationId) {
+        const st = STATIONS[stationId];
+        if (!st) return;
+        targetLon = st.position3D.lon;
+        targetLat = st.position3D.lat;
+        pendingStationToOpen = stationId;
+      }
+
+      function openStationModal(stationId) {
+        const st = STATIONS[stationId];
+        if (!st) return;
+        state.currentStation = stationId;
+
+        document.getElementById('modal-badge').textContent = st.badge;
+        document.getElementById('modal-title').textContent = st.title;
+        document.getElementById('modal-verse').textContent = st.verse;
+        document.getElementById('modal-surah-ref').textContent = st.ref;
+
+        const meaningEl = document.getElementById('modal-meaning');
+        if (st.meaning) {
+          meaningEl.textContent = st.meaning;
+          meaningEl.classList.remove('hidden');
+        } else {
+          meaningEl.classList.add('hidden');
+        }
+
+        document.getElementById('modal-subtitle').innerHTML = `<span>🌟</span><span>${st.subtitle}</span>`;
+
+        const introLineEl = document.getElementById('modal-intro-line');
+        if (st.introLine) {
+          introLineEl.textContent = st.introLine;
+          introLineEl.classList.remove('hidden');
+        } else {
+          introLineEl.classList.add('hidden');
+        }
+
+        const pointsList = document.getElementById('modal-points');
+        pointsList.innerHTML = st.points
+          .map(
+            (p) => `
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 w-2.5 h-2.5 rounded-full bg-tealDark shrink-0"></span>
+              <span>${p}</span>
+            </li>`
+          )
+          .join('');
+
+        document.getElementById('modal-question').textContent = st.question;
+
+        // إظهار العناصر التفاعلية الخاصة بمحطة الإبل أو السماء
+        const camelOverlay = document.getElementById('camel-hotspots-overlay');
+        const camelCard = document.getElementById('camel-part-card');
+        const skyOverlay = document.getElementById('sky-toggle-overlay');
+
+        if (stationId === 'camel') {
+          camelOverlay.classList.remove('hidden');
+          camelCard.classList.remove('hidden');
+          selectCamelPart('hump');
+        } else {
+          camelOverlay.classList.add('hidden');
+          camelCard.classList.add('hidden');
+        }
+
+        if (stationId === 'sky') {
+          skyOverlay.classList.remove('hidden');
+        } else {
+          skyOverlay.classList.add('hidden');
+        }
+
+        const modal = document.getElementById('station-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        // رسم المشهد التوضيحي بعد ظهور النافذة لضمان الأبعاد الصحيحة
+        requestAnimationFrame(() => {
+          drawStationIllustration(stationId);
+        });
+
+        // تسجيل استكشاف المحطة وتحديث المؤشر
+        markStationExplored(stationId);
+      }
+
+      function selectCamelPart(partKey) {
+        document.querySelectorAll('.camel-part-dot').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-part') === partKey);
+        });
+        document.getElementById('camel-part-text').textContent = CAMEL_PARTS[partKey] || '';
+      }
+
+      function markStationExplored(stationId) {
+        state.explored.add(stationId);
+        const dot = document.querySelector(`[data-dot="${stationId}"]`);
+        if (dot) {
+          dot.classList.remove('bg-sand');
+          dot.classList.add('bg-golden', 'border-tealDark', 'scale-110');
+        }
+        document.getElementById('progress-text').textContent = `(${state.explored.size} / 4)`;
+
+        if (state.explored.size === 4) {
+          const refBtn = document.getElementById('open-reflection-btn');
+          refBtn.classList.remove('hidden');
+          refBtn.classList.add('inline-flex');
+        }
+      }
+
+      function closeStationModal() {
+        const modal = document.getElementById('station-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+
+        // عند إغلاق المحطة الرابعة بعد استكشاف جميع المحطات، نعرض شاشة الختام تلقائيًا لأول مرة
+        if (state.explored.size === 4 && !state.reflectionShownOnce) {
+          state.reflectionShownOnce = true;
+          setTimeout(() => {
+            openReflectionScreen();
+          }, 350);
+        }
+      }
+
+      function openReflectionScreen() {
+        const screen = document.getElementById('reflection-screen');
+        screen.classList.remove('hidden');
+        screen.classList.add('flex');
+        renderReflectionThumbnails();
+      }
+
+      function closeReflectionScreen() {
+        const screen = document.getElementById('reflection-screen');
+        screen.classList.add('hidden');
+        screen.classList.remove('flex');
+      }
+
+      /* ---------------------------------------------------------
+         عاشرًا: ربط الأحداث والتشغيل عند اكتمال تحميل الصفحة
+         --------------------------------------------------------- */
+      window.onload = function () {
+        renderIntroCanvas();
+        initThreePanorama();
+        animatePanorama();
+
+        // زر ابدأ رحلتك
+        document.getElementById('start-journey-btn').addEventListener('click', () => {
+          document.getElementById('intro-screen').classList.add('hidden');
+          document.getElementById('vr-workspace').classList.remove('hidden');
+          onWindowResize();
+
+          // تشغيل أصوات الطبيعة الهادئة بلطف عند بدء الرحلة
+          const started = soundscape.toggle();
+          if (started) {
+            document.getElementById('audio-icon').textContent = '🔊';
+          }
+        });
+
+        // إخفاء شريط التعليمات
+        document.getElementById('dismiss-instruction').addEventListener('click', () => {
+          document.getElementById('instruction-banner').classList.add('hidden');
+        });
+
+        // أزرار الشريط السفلي السريع
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            focusAndOpenStation(btn.getAttribute('data-nav'));
+          });
+        });
+
+        // نقاط أجزاء الجمل
+        document.querySelectorAll('.camel-part-dot').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectCamelPart(btn.getAttribute('data-part'));
+          });
+        });
+
+        // أزرار تبديل النهار والليل في محطة السماء
+        document.getElementById('btn-sky-day').addEventListener('click', () => {
+          state.skyMode = 'day';
+          document.getElementById('btn-sky-day').className =
+            'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-golden text-tealDark transition cursor-pointer';
+          document.getElementById('btn-sky-night').className =
+            'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-slate-600 hover:text-tealDark transition cursor-pointer';
+          drawStationIllustration('sky');
+          updatePanoramaSky('day');
+        });
+
+        document.getElementById('btn-sky-night').addEventListener('click', () => {
+          state.skyMode = 'night';
+          document.getElementById('btn-sky-night').className =
+            'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-tealDark text-golden transition cursor-pointer';
+          document.getElementById('btn-sky-day').className =
+            'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-slate-600 hover:text-tealDark transition cursor-pointer';
+          drawStationIllustration('sky');
+          updatePanoramaSky('night');
+        });
+
+        // أزرار إغلاق نافذة المحطة
+        document.getElementById('modal-close-x').addEventListener('click', closeStationModal);
+        document.getElementById('modal-continue-btn').addEventListener('click', closeStationModal);
+
+        // إعادة ضبط اتجاه المشاهدة
+        document.getElementById('reset-view-btn').addEventListener('click', () => {
+          targetLon = 15;
+          targetLat = 2;
+          pendingStationToOpen = null;
+        });
+
+        // تبديل صوت الطبيعة
+        document.getElementById('audio-toggle-btn').addEventListener('click', () => {
+          const active = soundscape.toggle();
+          document.getElementById('audio-icon').textContent = active ? '🔊' : '🔇';
+        });
+
+        // فتح شاشة الختام من الشريط العلوي
+        document.getElementById('open-reflection-btn').addEventListener('click', openReflectionScreen);
+        document.getElementById('back-to-360-btn').addEventListener('click', closeReflectionScreen);
+
+        // اختيار العنصر الأكثر إعجابًا في شاشة الختام
+        document.querySelectorAll('.choice-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.choice-card').forEach((c) => {
+              c.classList.remove('border-tealDark', 'bg-golden/30', 'scale-105');
+              c.classList.add('border-sand', 'bg-white');
+            });
+            card.classList.remove('border-sand', 'bg-white');
+            card.classList.add('border-tealDark', 'bg-golden/30', 'scale-105');
+
+            const choice = card.getAttribute('data-choice');
+            state.selectedReflectionChoice = choice;
+            document.getElementById('selected-choice-label').textContent =
+              `لِمَاذَا أَثَارَ خَلْقُ (${choice}) إِعْجَابَكَ؟ اكْتُبْ إِجَابَتَكَ أَوْ عَبِّرْ شَفَهِيًّا:`;
+          });
+        });
+
+        // زر التعبير الشفهي (يستخدم التعرف الصوتي إن توفر أو يشجع التلميذ للتحدث مع معلمه/أسرته)
+        document.getElementById('voice-express-btn').addEventListener('click', () => {
+          const btnText = document.getElementById('voice-btn-text');
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SpeechRecognition) {
+            try {
+              const recognition = new SpeechRecognition();
+              recognition.lang = 'ar-SA';
+              btnText.textContent = 'تَحَدَّثِ الْآنَ... أَنَا أَسْتَمِعُ إِلَيْكَ 🎙️';
+              recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                const input = document.getElementById('student-reflection-input');
+                input.value = (input.value ? input.value + ' ' : '') + transcript;
+                btnText.textContent = 'تَمَّ تَسْجِيلُ تَعْبِيرِكَ الشَّفَهِيِّ ✓';
+              };
+              recognition.onerror = () => {
+                btnText.textContent = 'تَحَدَّثْ بِصَوْتِكَ وَشَارِكْ مَعَ مُعَلِّمِكَ أَوْ أُسْرَتِكَ 💛';
+              };
+              recognition.start();
+              return;
+            } catch (_) {}
+          }
+          btnText.textContent = 'أَحْسَنْتَ! عَبِّرْ بِصَوْتِكَ الْجَمِيلِ أَمَامَ مُعَلِّمِكَ أَوْ أُسْرَتِكَ 💛';
+        });
+
+        // زر عرض بطاقة التأمل النهائية
+        document.getElementById('save-reflection-btn').addEventListener('click', () => {
+          const text = document.getElementById('student-reflection-input').value.trim();
+          const chosen = state.selectedReflectionChoice || 'مَظَاهِرِ خَلْقِ اللَّهِ';
+          const summaryEl = document.getElementById('final-praise-summary');
+
+          if (text) {
+            summaryEl.textContent = `لَقَدْ تَأَمَّلْتَ فِي (${chosen}) وَعَبَّرْتَ بِقَوْلِكَ: «${text}»`;
+          } else {
+            summaryEl.textContent = `لَقَدْ تَأَمَّلْتَ فِي (${chosen}) وَأَدْرَكْتَ عَظَمَةَ قُدْرَةِ اللَّهِ تَعَالَى.`;
+          }
+          document.getElementById('final-praise-card').classList.remove('hidden');
+        });
+      };
+    })();
+  </script>
+</body>
+</html>
